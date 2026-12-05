@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+\usepackage{../econpset}
+
+\begin{document}
+\psetheader{Problem Set 4}{Econometrics}{Code: \url{https://github.com/ae4292/Econometrics_PSets}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\problem{1}
+
+\subq{(a)}
+\[
+\E(y_i)=\mu\ \Rightarrow\ \E(y_i-\mu)=0,\qquad
+\E\big((y_i-\mu)^2\big)=\mu^2\ \Rightarrow\ \E\big((y_i-\mu)^2-\mu^2\big)=0
+\]
+\[
+\E\big((y_i-\mu)^2-\mu^2\big)=\E(y_i^2-2y_i\mu)=\E(y_i^2-2\mu^2)\quad\text{since }\E(y_i)=\mu
+\]
+\ans{$g_i(\mu)=\begin{pmatrix}y_i-\mu\\ y_i^2-2y_i\mu\end{pmatrix}$}
+
+\subq{(b)}
+\ans{$\displaystyle\hat\mu_{GMM}=\arg\min_\mu\ n\Big(\frac1n\sum_{i=1}^ng_i(\mu)\Big)'W_n\Big(\frac1n\sum_{i=1}^ng_i(\mu)\Big)$}
+
+\subq{(c)}
+$W_n$ is a positive definite matrix and equals the inverse of the asymptotic variance $V_0$ of $\frac1n\sum_{i=1}^ng_i(\mu)$ when $W_n$ is optimal, $W=V_0^{-1}$. $\E(g_i(\mu))=0$ so
+\[
+\sqrt n\Big(\frac1n\sum_{i=1}^ng_i(\mu)\Big)\xrightarrow{d}N\big(0,\Var(g_i(\mu))\big)
+\]
+\[
+V_0=\Var(g_i(\mu))=\begin{bmatrix}\Var(y_i-\mu) & \Cov(y_i^2-2\mu^2,\,y_i-\mu)\\ \Cov(y_i^2-2\mu^2,\,y_i-\mu) & \Var(y_i^2-2\mu^2)\end{bmatrix}
+\]
+\ans{$\hat V_0=\begin{bmatrix}\widehat\Var(y_i) & \widehat\Cov(y_i^2,y_i)\\ \widehat\Cov(y_i^2,y_i) & \widehat\Var(y_i^2)\end{bmatrix},\qquad W_n=\hat V_0^{-1}$}
+
+\subq{(d)}
+\[
+\sqrt n(\hat\mu_{GMM}-\mu)\xrightarrow{d}N\Big(0,\ (D_0'WD_0)^{-1}D_0'WV_0WD_0(D_0'WD_0)^{-1}\Big)
+\]
+\[
+D_0=\E\Big(\frac{d}{d\mu}g_i(\mu)\Big)=\begin{bmatrix}-1\\-2\mu\end{bmatrix}
+\]
+$W=V_0^{-1}$, $\sqrt n(\hat\mu_{GMM}-\mu)\xrightarrow{d}N\big(0,(D_0'V_0^{-1}D_0)^{-1}\big)$
+\[
+V_0=\begin{bmatrix}\mu^2 & \E(y_i^3)-\mu^3\\ \E(y_i^3)-\mu^3 & \E(y_i^4)-\mu^4\end{bmatrix}
+=\begin{bmatrix}\mu^2 & \mu^3-\mu^3\\ \mu^3-\mu^3 & 3\mu^4-\mu^4\end{bmatrix}
+=\begin{bmatrix}\mu^2 & 0\\ 0 & 2\mu^4\end{bmatrix}
+\]
+\[
+V_0^{-1}=\frac1{2\mu^6}\begin{bmatrix}2\mu^4 & 0\\ 0 & \mu^2\end{bmatrix}=\begin{bmatrix}\frac1{\mu^2} & 0\\ 0 & \frac1{2\mu^4}\end{bmatrix}
+\]
+\[
+D_0'V_0^{-1}D_0=\begin{bmatrix}-1 & -2\mu\end{bmatrix}\begin{bmatrix}-\frac1{\mu^2}\\ -\frac1{\mu^3}\end{bmatrix}=\frac1{\mu^2}+\frac2{\mu^2}=\frac3{\mu^2}
+\]
+\ans{$\sqrt n(\hat\mu_{GMM}-\mu)\xrightarrow{d}N\Big(0,\dfrac{\mu^2}3\Big)$}
+\[
+\sqrt n(\hat\mu_{OLS}-\mu)\xrightarrow{d}N(0,\mu^2),\qquad
+\sqrt n(\hat\sigma^2_{OLS}-\mu^2)\xrightarrow{d}N(0,2\mu^4)
+\]
+Use the delta method, $g(x)=\sqrt x$, $g'(x)=\frac1{2\sqrt x}$
+\[
+\sqrt n(\hat\sigma_{OLS}-\mu)\xrightarrow{d}N\Big(0,\ \frac1{2\sqrt{\mu^2}}\cdot2\mu^4\cdot\frac1{2\sqrt{\mu^2}}\Big)=N\Big(0,\frac{\mu^2}2\Big)
+\]
+\ans{The asymptotic variance of GMM is lower than both OLS asymptotic variances.}
+
+\subq{(e)}
+\[
+\sqrt n(\hat\mu_{ML}-\mu)\xrightarrow{d}N\big(0,\,nI(\theta_0)^{-1}\big),\qquad I(\theta_0)=-\E\Big(\frac{\partial^2L}{\partial\mu\,\partial\mu}\Big)
+\]
+\[
+L=-\frac n2\ln(2\pi)-\frac n2\ln(\mu^2)-\frac{\sum(y_i-\mu)^2}{2\mu^2}
+\]
+\[
+\frac{\partial L}{\partial\mu}=-\frac n\mu+\frac{\sum(y_i-\mu)}{\mu^2}+\frac{\sum(y_i-\mu)^2}{\mu^3}
+\]
+\[
+\frac{\partial^2L}{\partial\mu^2}=\frac n{\mu^2}-\frac n{\mu^2}-\frac{4\sum(y_i-\mu)}{\mu^3}-\frac{3\sum(y_i-\mu)^2}{\mu^4}
+\]
+\[
+I(\theta_0)=-\E\Big(\frac{\partial^2L}{\partial\mu^2}\Big)=\frac{3n\mu^2}{\mu^4}=n\frac3{\mu^2},\qquad
+nI(\theta_0)^{-1}=\frac{\mu^2}3
+\]
+\ans{$\sqrt n(\hat\mu_{ML}-\mu)\xrightarrow{d}N\Big(0,\dfrac{\mu^2}3\Big)$}
+MLE is the same as the GMM asymptotic variance.
+
+\subq{(f)}
+\[
+W=\operatorname{diag}\Big(\frac1{p(y)}\Big)=\begin{bmatrix}\frac1{\mu^2-2\mu/3} & 0 & 0 & 0\\ 0 & \frac1{1+\mu/2-2\mu^2} & 0 & 0\\ 0 & 0 & \frac1{\mu^2} & 0\\ 0 & 0 & 0 & \frac1{\mu/6}\end{bmatrix}
+\]
+\[
+D_0=\frac{\partial}{\partial\mu}\Pr(y=i)=\begin{bmatrix}2\mu-\frac23\\ \frac12-4\mu\\ 2\mu\\ \frac16\end{bmatrix}
+\]
+\[
+D_0'WD_0=\frac{(2\mu-\frac23)^2}{\mu^2-\frac{2\mu}3}+\frac{(\frac12-4\mu)^2}{1+\frac\mu2-2\mu^2}+\frac{(2\mu)^2}{\mu^2}+\frac{(\frac16)^2}{\mu/6}
+\]
+At $\mu=4/5$, $D_0'WD_0=73.125$ and $(D_0'WD_0)^{-1}=\frac1{73.125}$
+\[
+\sqrt n(\hat\mu_{GMM}-\mu)\xrightarrow{d}N\Big(0,\frac1{73.125}\Big)
+\]
+\[
+\begin{aligned}
+I(\mu)&=\Var\Big(\frac{\partial}{\partial\mu}\ln p(y)\Big)=\Var\Big(\frac{p'(y)}{p(y)}\Big)
+=\E\Big(\frac{p'(y)}{p(y)}\Big)^2-\Big(\E\frac{p'(y)}{p(y)}\Big)^2\\
+&=\sum p(y)\frac{p'(y)^2}{p(y)^2}-\Big(\sum p(y)\frac{p'(y)}{p(y)}\Big)^2
+=\sum\frac{p'(y)^2}{p(y)}-\Big(\sum p'(y)\Big)^2
+\end{aligned}
+\]
+\[
+\sum p'(y)=2\mu-\frac23+\frac12-4\mu+2\mu+\frac16=0
+\]
+\[
+\sum\frac{p'(y)^2}{p(y)}=\frac{(2\mu-\frac23)^2}{\mu^2-\frac{2\mu}3}+\frac{(\frac12-4\mu)^2}{1+\frac\mu2-2\mu^2}+\frac{(2\mu)^2}{\mu^2}+\frac{(\frac16)^2}{\mu/6}
+\]
+Same as GMM in the discrete case:
+\ans{$\sqrt n(\hat\mu_{ML}-\mu)\xrightarrow{d}N\Big(0,\dfrac1{73.125}\Big)$}
+In the normal case the GMM and ML asymptotic variance is $\frac{(4/5)^2}3=0.2133$. The normal case has a much higher asymptotic variance.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\problem{2}
+
+\subq{(a)}
+\[
+\hat\beta=0.9977,\qquad\hat\gamma=0.729
+\]
+
+\subq{(b)}
+\[
+\hat\beta=0.9979,\qquad\hat\gamma=0.788
+\]
+The estimates are very close to (a).
+
+\subq{(c)}
+$H_0:\beta=0.98$:
+\ans{two-step: $p\text{-value}=4.5\times10^{-5}$\\ HAC: $p\text{-value}=5.1\times10^{-5}$}
+We reject the null for both cases as the $p$-value is below the significance level of $0.05$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\problem{3}
+
+\subq{(a)}
+\[
+\begin{aligned}
+\tilde y_{it}&=\delta+\tilde x_{it}\beta+\bar x_i\rho+u_{it}\\
+&=\delta+(x_{it}-\theta\bar x_i)\beta+\bar x_i\rho+u_{it}\\
+&=\delta+x_{it}\beta-\theta\bar x_i\beta+\bar x_i\rho+u_{it}\\
+&=\delta+(x_{it}-\bar x_i)\beta+\bar x_i\beta-\theta\bar x_i\beta+\bar x_i\rho+u_{it}\\
+&=\delta+(x_{it}-\bar x_i)\beta+\big(\rho+\beta(1-\theta)\big)\bar x_i+v_{it}
+\end{aligned}
+\]
+\ans{$\tilde y_{it}=\delta+(x_{it}-\bar x_i)\beta+\lambda\bar x_i+v_{it},\qquad\lambda=\rho+\beta(1-\theta)$}
+
+\subq{(b)}
+\[
+x_{it}-\bar x_i=(1,\bar x_i)B+\varepsilon_{it},\qquad\varepsilon_{it}=x_{it}-\bar x_i-(1,\bar x_i)B
+\]
+\[
+\begin{aligned}
+\hat B&=\Big(\sum_{i,t}(1,\bar x_i)'(1,\bar x_i)\Big)^{-1}\sum_{i,t}(1,\bar x_i)'(x_{it}-\bar x_i)\\
+&=\Big(\sum_{i,t}(1,\bar x_i)'(1,\bar x_i)\Big)^{-1}\sum_i(1,\bar x_i)'\sum_t(x_{it}-\bar x_i)
+\end{aligned}
+\]
+and $\sum_t(x_{it}-\bar x_i)=0$, so
+\ans{$\hat B=0,\qquad\hat\varepsilon_{it}=x_{it}-\bar x_i$}
+
+\subq{(c)}
+\[
+\begin{aligned}
+\sum_{i,t}\tilde y_{it}(x_{it}-\bar x_i)&=\sum_{i,t}(y_{it}-\theta\bar y_i)(x_{it}-\bar x_i)\\
+&=\sum_{i,t}(y_{it}-\theta\bar y_i+\bar y_i-\bar y_i)(x_{it}-\bar x_i)\\
+&=\sum_{i,t}(y_{it}-\bar y_i+\bar y_i-\theta\bar y_i)(x_{it}-\bar x_i)\\
+&=\sum_{i,t}\big(y_{it}x_{it}-\bar y_ix_{it}+\bar y_ix_{it}-\theta\bar y_ix_{it}-y_{it}\bar x_i+\bar y_i\bar x_i-\bar y_i\bar x_i+\theta\bar y_i\bar x_i\big)\\
+&=\sum_{i,t}y_{it}x_{it}-\sum_i\theta\bar y_i\sum_t(x_{it}-\bar x_i)-\sum_i\bar y_i\sum_t(x_{it}-\bar x_i)-\sum_{i,t}y_{it}\bar x_i+\sum_{i,t}\bar y_i\bar x_i\\
+&=\sum_{i,t}y_{it}(x_{it}-\bar x_i)-0+0-\sum_{i,t}\bar y_i(x_{it}-\bar x_i)
+\end{aligned}
+\]
+\ans{$\displaystyle\sum_{i,t}\tilde y_{it}(x_{it}-\bar x_i)=\sum_{i,t}(y_{it}-\bar y_i)(x_{it}-\bar x_i)$}
+
+\subq{(d)}
+By FWL, $\hat\beta_{CRE}=\dfrac{\sum_{i,t}\hat\varepsilon_{it}\tilde y_{it}}{\sum_{i,t}\hat\varepsilon_{it}^2}$, $\hat\varepsilon_{it}=x_{it}-\bar x_i$ from (b) and using (c)
+\ans{$\hat\beta_{CRE}=\dfrac{\sum_{i,t}(x_{it}-\bar x_i)\tilde y_{it}}{\sum_{i,t}(x_{it}-\bar x_i)^2}=\dfrac{\sum_{i,t}(y_{it}-\bar y_i)(x_{it}-\bar x_i)}{\sum_{i,t}(x_{it}-\bar x_i)^2}=\hat\beta_{FE}$}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\problem{4}
+
+\subq{(a)}
+\begin{center}
+\begin{tabular}{l|ccc}
+ & PA & NJ & Diffs\\\hline
+Before & 23.70 & 20.68 & $-3.03$\\
+After & 21.83 & 21.08 & $-0.75$\\\hline
+Diffs & $-1.88$ & 0.40 & 2.28
+\end{tabular}
+\end{center}
+
+\subq{(b)}
+\[
+fte_{it}=\beta_0+\beta_1NJ_i+\beta_2After_t+\delta\,(NJ_i\times After_t)+\varepsilon_{it}
+\]
+\[
+\hat\beta_0=23.70,\qquad\hat\beta_1=-3.03,\qquad\hat\beta_2=-1.88,\qquad\hat\delta=2.28
+\]
+The regression estimate is 2.277, the same as in part a. The minimum wage increase did not decrease employment in NJ.
+
+\subq{(c)}
+\[
+\Delta fte_i=\alpha+\delta NJ_i+\gamma'chain_i+\theta\,own_i+u_i
+\]
+The DD estimate is 2.282 compared to 2.277, so they are roughly the same.
+
+\subq{(d)}
+\[
+gap_i=\begin{cases}0 & \text{if PA}\\ 0 & \text{if NJ and } wagest_i\ge5.05\\ \dfrac{5.05-wagest_i}{wagest_i} & \text{if NJ and } wagest_i<5.05\end{cases}
+\]
+\[
+\Delta fte_i=\alpha+\beta\,gap_i+u_i,\qquad\hat\beta=17.05,\qquad\overline{gap}_{NJ}=0.105
+\]
+Mean gap times the coefficient is 1.78. It should be the same as the gap measures how much NJ restaurants raise wages. It is close to the Diff-in-Diff of 2.28.
+
+\subq{(e)}
+\[
+\Delta fte_i=\alpha+\beta\,gap_i+\delta NJ_i+\gamma'chain_i+\theta\,own_i+u_i
+\]
+\[
+\hat\beta=14.01,\qquad\hat\delta=0.83
+\]
+$H_0:\delta=0$:
+\ans{$p\text{-value}=0.606$}
+Since the p-value is 0.61, we fail to reject.  This tests if NJ restaurants changed employees differently from PA restaurants controlling for wage.
+
+\end{document}
